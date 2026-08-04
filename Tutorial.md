@@ -28,19 +28,24 @@ In this example, I have Shannon diversity results (from qiime diversity alpha-gr
 ### Simplest boxplot
 The Shannon diversity data is loaded in RStudio. We have a tsv instead of a csv, so sep = '\t' is used.
 
-Below is the simplest figure comparing 2 groups. x = Microbiota is the data column specifying luminal or mucosal microbiota, y = shannon_entropy grabs the Shannon data, and fill = Microbiota fills each box in the plot with a different color.
+Below is the simplest figure comparing 2 groups. x = Microbiota is the data column specifying luminal (CeC - cecal contents) or mucosal (CeS - cecal epithelial scrapings) microbiota, y = shannon_entropy grabs the Shannon data, and fill = Microbiota fills each box in the plot with a different color.
 
-shannon <- read.csv(file = "imports/shannon.tsv", sep = '\t', header = TRUE)
+```
+shannon <- read.csv(file = "shannon.tsv", sep = '\t', header = TRUE)
 
 ggplot(shannon, aes(x = Microbiota, 
                     y = shannon_entropy, 
                     fill = Microbiota)) +
   geom_boxplot()
+```
+<p align="center">
+  <img src="images/tutorial_1_alpha_div_boxplot.png" alt="Simplest alpha diversity boxplot">
+</p>
 
 ### Customizing the boxplot
 
 ### Labels
-Adding labs() allows customization of labels. I plan to have three figures to be A, B, and C of a figure, so I add title = “A”, and I want my x-axis and y-axis to be named Microbiota and Shannon entropy respectively.
+Adding labs() allows customization of labels. I plan to have three plots to be A, B, and C of a figure, so I add title = “A”, and I want my x-axis and y-axis to be named Microbiota and Shannon entropy respectively.
 ```
 ggplot(shannon, aes(x = Microbiota, 
                     y = shannon_entropy, 
@@ -48,6 +53,9 @@ ggplot(shannon, aes(x = Microbiota,
   labs(title = "A", x = "Microbiota", y = "Shannon entropy") +
   geom_boxplot()
 ```
+<p align="center">
+  <img src="images/tutorial_2_alpha_div_boxplot.png" alt="Alpha diversity boxplot with labels">
+</p>
 
 ### Theme and font
 If you prefer a classic background over R’s gray background, then you can add theme_classic().
@@ -68,6 +76,9 @@ ggplot(shannon, aes(x = Microbiota,
         axis.text = element_text(color = "black")) +
   geom_boxplot()
 ```
+<p align="center">
+  <img src="images/tutorial_3_alpha_div_boxplot.png" alt="Alpha diversity boxplot with theme and font">
+</p>
 
 ### Boxplot colors
 
@@ -79,10 +90,13 @@ ggplot(shannon, aes(x = Microbiota,
   labs(title = "A", x = "Microbiota", y = "Shannon entropy") +
   theme_classic(base_size = 22) +
   theme(text = element_text(face = "bold"),
-        axis.text = element_text(colour = "black")) +
+        axis.text = element_text(color = "black")) +
   scale_fill_manual(values = c("skyblue", "goldenrod2")) +
   geom_boxplot()
 ```
+<p align="center">
+  <img src="images/tutorial_4_alpha_div_boxplot.png" alt="Alpha diversity boxplot with custom colors">
+</p>
 
 Look up resources such as the R color cheat sheet for options in choosing colors: https://www.nceas.ucsb.edu/sites/default/files/2020-04/colorPaletteCheatsheet.pdf
 
@@ -98,14 +112,17 @@ ggplot(shannon, aes(x = Microbiota,
   labs(title = "A", x = "Microbiota", y = "Shannon entropy") +
   theme_classic(base_size = 22) +
   theme(text = element_text(face = "bold"),
-        axis.text = element_text(colour = "black")) +
+        axis.text = element_text(color = "black")) +
   scale_fill_manual(values = c("skyblue", "goldenrod2")) +
   stat_boxplot(geom = "errorbar", width = 0.4) +
   geom_boxplot()
 ```
+<p align="center">
+  <img src="images/tutorial_5_alpha_div_boxplot.png" alt="Alpha diversity boxplot with error bars">
+</p>
 
 ### Significance indicators
-Install the ggpubr package, which has extra functions for ggplot2. stat_compare_means() can add stars for significance.
+Install the ggpubr package, which has extra functions for ggplot2. stat_compare_means() can add stars (or NS) for significance.
 
 If you want ggpubr to draw a line showing which two groups are being compared, make a variable for your comparison and include the two groups in the list. I called this variable below with comparisons = my_comparisons.
 
@@ -126,13 +143,16 @@ ggplot(shannon, aes(x = Microbiota,
   labs(title = "A", x = "Microbiota", y = "Shannon entropy") +
   theme_classic(base_size = 22) +
   theme(text = element_text(face = "bold"),
-        axis.text = element_text(colour = "black")) +
+        axis.text = element_text(color = "black")) +
   scale_fill_manual(values = c("skyblue", "goldenrod2")) +
   stat_boxplot(geom = "errorbar", width = 0.4) +
   geom_boxplot(show.legend = FALSE) +
   stat_compare_means(comparisons = my_comparisons, label = "p.signif", label.y = c(6.5), size = 8) +
   expand_limits(y = 7.1)
 ```
+<p align="center">
+  <img src="images/tutorial_6_alpha_div_boxplot.png" alt="Alpha diversity boxplot with significance indicator">
+</p>
 
 ### Saving a figure to your computer
 ggsave will save a high resolution file of the figure. The width and height are based on inches. Some trial and error may be needed with the dimensions as some figures may need a lot of width and/or height to display all the components properly.
@@ -140,7 +160,7 @@ ggsave will save a high resolution file of the figure. The width and height are 
 Alternatively, RStudio’s Export function can be used and it will automatically set up a size (in pixels) that should look good.
 
 ```
-ggsave("exports/Shannon_Microbiota.png", width = 5, height = 5)
+ggsave("Shannon_Microbiota.png", width = 5, height = 5)
 ```
 
 ## Alpha diversity multiple comparisons boxplot
@@ -152,7 +172,7 @@ I needed a specific ordering to compare control and infected groups from the sam
 The name of each group should exactly match the names present in the imported file (edit the names in Excel or R first).
 
 ```
-observed_features <- read.csv(file = "imports/observed_features.tsv", sep = '\t', header = TRUE)
+observed_features <- read.csv(file = "observed_features.tsv", sep = '\t', header = TRUE)
 
 observed_features$Group <- factor(observed_features$Group, 
                                   levels = c('Control, day 0', 
@@ -175,18 +195,9 @@ group_scale = c("#F0D87B",            #Control, day 0
 ```
 
 ### Setting up comparisons
-The comparisons are more complex this time because I’ll have a total of 5 comparisons. Each new comparison should go inside its own c().
+With multiple groups, it's likely you'll have specific significant comparisons you'll want to highlight.
 
-```
-all_comparisons <- list( c("Control, day 3", "Infected, day 3"),
-                         c("Control, day 5", "Infected, day 5"),
-                         c("Control, day 7", "Infected, day 7"),
-                         c("Control, day 10", "Infected, day 10"),
-                         c("Control, day 14", "Infected, day 14"))
-```
-
-### Narrow down comparisons
-I knew day 7 and day 14 had significant results, so I made a new comparisons variable to compare only those days for observed features.
+I knew day 7 and day 14 had significant results, so I wanted to compare only those days for observed features. This can be done by listing each comparison within c().
 
 ```
 of_comparisons <- list( c("Control, day 7", "Infected, day 7"),
@@ -208,7 +219,7 @@ ggplot(observed_features, aes(x = Group,
                               fill = Group)) +
   theme_bw(base_size = 20) +
   theme(text = element_text(face = "bold"),
-        axis.text = element_text(colour = "black"),
+        axis.text = element_text(color = "black"),
         axis.text.x = element_text(angle = 45, hjust = 1),
         plot.title = element_text(size = 22)) +
   labs(title = "A", x = "Group (Treatment + Day)", y = "Observed Features") +
@@ -218,8 +229,11 @@ ggplot(observed_features, aes(x = Group,
   stat_compare_means(comparisons = of_comparisons, label = "p.signif", label.y = c(230), size = 8) +
   expand_limits(y = 250)
 
-ggsave("exports/Ce_c_Observed_Features_Group.png", width = 10, height = 7)
+ggsave("Observed_Features_Group.png", width = 10, height = 7)
 ```
+<p align="center">
+  <img src="images/tutorial_7_alpha_div_boxplot.png" alt="Alpha diversity boxplot with significance indicators for multiple comparisons">
+</p>
 
 ## Beta diversity simple PCoA 
 
@@ -233,11 +247,11 @@ devtools::install_github("jbisanz/qiime2R")
 library(qiime2R)
 ```
 
-When QIIME2R is active, read_qza can be used to import pcoa_results.qza files. Import the metadata used for QIIME 2 procedures with read_q2metadata.
+When QIIME2R is active, read_qza can be used to import pcoa_results.qza files. Import the metadata used for QIIME 2 procedures with read_q2metadata (a standard read_csv() or read_table() can also be used here for metadata text files).
 
 ```
-uwunifrac <- read_qza("imports/unweighted_unifrac_pcoa_results.qza")
-metadata <- read_q2metadata("imports/sample_metadata.txt")
+uwunifrac <- read_qza("unweighted_unifrac_pcoa_results.qza")
+metadata <- read_q2metadata("sample_metadata.txt")
 ```
 
 This is where dplyr from tidyverse comes in. The mutate line converts SampleID to characters, the select line grabs the SampleID and the two dimensions that will be visualized (PC1 and PC2 in this case), and the left_join line adds the metadata to the data.
@@ -263,20 +277,23 @@ uwunifrac$data$Vectors %>%
   geom_point(size = 4) +
   theme_bw(base_size = 18) +
   theme(text = element_text(face = "bold"),
-        axis.text = element_text(colour = "black"),
+        axis.text = element_text(color = "black"),
         legend.title = element_text(size = 14),
         legend.text = element_text(size = 16)) +
   scale_color_manual(values = c("skyblue", "goldenrod2"))
 
-ggsave("exports/UWUF_PCoA_Microbiota.png", width = 10, height = 6)
+ggsave("UWUF_PCoA_Microbiota.png", width = 10, height = 6)
 ```
+<p align="center">
+  <img src="images/tutorial_8_beta_div_PCoA.png" alt="Simplest Beta diversity PCoA">
+</p>
 
 ## Complex PCoA with multiple groups and polygons
 
 ### Preparing colors and ordering
 The factor option is used to order the days properly when the legend is produced.
 
-pcoa_scale is used for coloring points, while polygon_scale is used for shading in polygons. I use white for the non-significant groups and color for the significant groups to draw attention.
+pcoa_scale is used for coloring points, while polygon_scale is used for shading in polygons. For shading, I used yellow for control, NA for the non-significant groups, and color for the significant groups to draw attention to the large distance between Control and Infected on day 7.
 
 ```
 metadata$Group <- factor(metadata$Group, 
@@ -285,13 +302,13 @@ metadata$Group <- factor(metadata$Group,
                                     'Infected, day 3', 'Infected, day 5', 'Infected, day 7', 
                                     'Infected, day 10', 'Infected, day 14'))
 
-pcoa_scale = c("#f0d87b", #control
+pcoa_scale = c("#f0d87b",                                             #control day 0
                "#BAD7C0", "#79B686", "#25944A", "#006E26", "#004616", #greens for C
                "#FFC2C4", "#FC848A", "#EB3A48", "#B00620", "#69000C") #reds for IF
 
-polygon_scale = c("#f0d87b", 
-                  "white", "white", "white", "white", "#004616", #green for C
-                  "white", "white", "white", "white", "#69000C") #red for IF
+polygon_scale = c("#f0d87b",                 #control day 0
+                  NA, NA, "#25944A", NA, NA, #green for C
+                  NA, NA, "#EB3A48", NA, NA) #red for IF
 ```
 
 ### Making the figure
@@ -323,19 +340,22 @@ uwunifrac$data$Vectors %>%
   scale_color_manual(values = pcoa_scale) +
   scale_fill_manual(values = polygon_scale)
 
-ggsave("exports/UWUF_PCoA_Group.png", width = 10, height = 6)
+ggsave("UWUF_PCoA_Group.png", width = 10, height = 6)
 ```
+<p align="center">
+  <img src="images/tutorial_9_beta_div_PCoA.png" alt="Beta diversity PCoA with multiple groups and specific shading">
+</p>
 
 ### Ellipses instead of polygons
 You have the option to remove stat_chull() and use ellipses instead of polygons.
-* level is the confidence level which affects the size of the ellipse. E.g. 0.9 is a 90% confidence level.
+* level is the confidence level, which can affect the size of the ellipse. E.g. 0.95 is a 95% confidence level (default).
 
 ```
   stat_ellipse(aes(color = Group, 
                    fill = Group), 
                    alpha = 0.4, 
                    geom = "polygon",
-                   level = 0.9)
+                   level = 0.95)
 ```
 
 More info here:  
@@ -345,3 +365,8 @@ https://r-charts.com/correlation/scatter-plot-ellipses-ggplot2/
 ### Tutorials and examples of figures possible in ggplot2  
 * https://ourcodingclub.github.io/tutorials/datavis/index.html  
 * https://ourcodingclub.github.io/tutorials/data-vis-2/index.html
+
+## Reference
+Some examples in this tutorial were based off figures used in this publication:
+
+Campos PM, Miska KB, Kahl S, Jenkins MC, Shao J, Proszkowiec-Weglarz M. Effects of _Eimeria tenella_ on cecal luminal and mucosal microbiota in broiler chickens. Avian diseases. 2022 Mar 1;66(1):39-52.
